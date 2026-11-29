@@ -5,6 +5,7 @@
 	> ping 100.99.21.79
 >> IP_TS_DELL > 100.99.21.79
 
+
 |DELL
 > VMware Workstation Pro 17 > Edit > Preferences > Workspace
 > Default location for virtual machines > D:\Cibertec_C3-C4_VMs\windows-server-ad-lab
@@ -19,7 +20,7 @@ New-NetFirewallRule -DisplayName "GNS3 UDP Tunnels 10000-20000" -Direction Inbou
  > Enable local server > check 
  > Host Binding > 100.99.21.79 (DELL)
  > Port 3080
- > Protect server with password > check o uncheck
+ > Protect server with password >  uncheck
 > Aplyy
 
 > GNS3 > Edit > Preferences > VMware > Advanced local settings
@@ -33,3 +34,28 @@ New-NetFirewallRule -DisplayName "GNS3 UDP Tunnels 10000-20000" -Direction Inbou
  > Test-NetConnection -ComputerName 100.99.21.79 -Port 3080
  >> TcpTestSucceeded : True
 
+
+|Acer
+> Powershell como administrador
+ > "[ New-NetFirewallRule -DisplayName "GNS3 Server API TCP 3080" -Direction Inbound -Protocol TCP -LocalPort 3080 -Action Allow
+New-NetFirewallRule -DisplayName "GNS3 UDP Tunnels 10000-20000" -Direction Inbound -Protocol UDP -LocalPort 10000-20000 -Action Allow ]"
+
+> GNS3 > Edit > Preferences > Server 
+
+> Main Server
+ > Enable local server > check 
+ > Host Binding > 100.107.107.59 (ACER)
+ > Port 3080
+ > Protect server with password > check o uncheck
+> Aplyy
+> Ok
+
+> Remote Servers
+ > Name: DELL
+ > Protocol : HTTP
+ > Host : 100.99.21.79
+ > uncheck Enable
+  > 
+
+> Verificación > en navegador > http://100.99.21.79:3080/v2/version 
+>> JSON
