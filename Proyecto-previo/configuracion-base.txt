@@ -1,0 +1,35 @@
+> iniciar sesión en Tailscale con la misma cuenta en Acer y Dell
+> <> obtener IPs de tailscale en https://console.tailscale.com/admin/machines
+  <> Powershell > tailscale ip -4 >
+>> IP_TS_ACER > 100.107.107.59
+	> ping 100.99.21.79
+>> IP_TS_DELL > 100.99.21.79
+
+|DELL
+> VMware Workstation Pro 17 > Edit > Preferences > Workspace
+> Default location for virtual machines > D:\Cibertec_C3-C4_VMs\windows-server-ad-lab
+> Ok
+> Powershell como administrador 
+ > "[ New-NetFirewallRule -DisplayName "GNS3 Server API TCP 3080" -Direction Inbound -Protocol TCP -LocalPort 3080 -Action Allow
+New-NetFirewallRule -DisplayName "GNS3 UDP Tunnels 10000-20000" -Direction Inbound -Protocol UDP -LocalPort 10000-20000 -Action Allow ]"
+ > Get-NetFirewallRule -DisplayName "GNS3*"
+ >> Enabled True
+
+> GNS3 > Edit > Preferences > Server
+ > Enable local server > check 
+ > Host Binding > 100.99.21.79 (DELL)
+ > Port 3080
+ > Protect server with password > check o uncheck
+> Aplyy
+
+> GNS3 > Edit > Preferences > VMware > Advanced local settings
+ > verificar que rango de interfaces virtuales esté configurado
+ > si no lo esta >
+ > Configure >
+> Aplyy 
+> Ok
+
+> Powershell de Acer (verificacion)
+ > Test-NetConnection -ComputerName 100.99.21.79 -Port 3080
+ >> TcpTestSucceeded : True
+
