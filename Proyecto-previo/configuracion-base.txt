@@ -59,3 +59,6 @@ New-NetFirewallRule -DisplayName "GNS3 UDP Tunnels 10000-20000" -Direction Inbou
 
 > Verificación > en navegador > http://100.99.21.79:3080/v2/version 
 >> JSON
+
+> Disco D por defecto en DELL
+> Switches y comprobación de que ya se pueden conectar y establecer rango de vmnets de 2 a la 9 para GNS3

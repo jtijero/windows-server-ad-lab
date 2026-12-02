@@ -1,0 +1,27 @@
+New Folder > Proyecto Previo 
+
+
+Abrir VMware Workstation Pro 17
+> File > New Virtual Machine > Custom >>
+> Advanced
+> N
+> I Will install the operating system later
+> Microsoft Windows > Windows Server 2019
+> VM Name > SRVDC21 > Location > mkdir en HDD
+> N > N > N > N > N
+> Size > 60GB > Store virtual disk as a single file
+> N
+> Finish
+
+Edit virtual machine settings
+	> CD/DVD > Use ISO image file > C:\Users\USER\Downloads\cibertec.lcc.acer\C3-M5-ADSO\ISOS\WindowsServer2019.iso
+	> Ok
+
+Play > Ctrl G > Any letter
+> Español
+> Data Center Experiencia de Escritorio
+> Avanzado
+> N > N >
+> Finidh
+> VMWARE Tools
+> reinicio
