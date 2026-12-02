@@ -1,0 +1,78 @@
+Crear los Switches Virtuales en VMware Workstation Pro 17
+
+> VMWARE > Edit > Virtual Network Editor > Change Settings
+
+> Add Network > VMnet10 (Interna)
+> Ok
+Seleccionar VMnet10
+> Check Host Only 
+> uncheck > Use local DHCP service to distribute Ip address to VMs
+> Subnet IP 192.168.10.0   >  Subnet Mask 255.255.255.0
+
+> Add Network > VMnet11 (Externo)
+> Ok
+Seleccionar VMnet11
+> Check  Host Only
+> Uncheck  Use local DHCP
+> Subnet IP  172.16.10.0    >  Subnet mask igual
+
+> Apply > Ok 
+
+
+SRVDC21
+
+> Agregar roles y carateristicas > AD DS DNS IIS
+> Promover SRVDC a Control de Dominio > jtijero.com
+
+
+
+SRVDC22
+
+> Agregar las 3 tarjetas de red
+> VMNET10 será LAN
+> VMNET11 será externo para VPN
+> Network adapter 3 > NAT > WAN para salida de internet de WSUS
+
+> disco dedicado para WSUS > Add.. > Hard Disk > SCSI > Create a new virtual disk >SCI >40GB
+
+> nombrar e identificar los adpatadores de red 
+
+> LAN > propiedades > 192.168.10.3 >
+> DNS preferido >192.168.10.2
+
+> Habilitar ICMPv4 los 3
+> Renombrar a SRVDC22, unir al dominio jtijero.com y reiniciar
+
+
+
+WNDS10  CLIENTE INTERNO
+
+> fecha y hora también
+> desmarcar Ipv6
+> IP 192.168.10.11
+> Puerta de enlace 192.168.10.3
+> DNS 192.168.10.2
+> Habilitar reglas ICMPv4
+
+> Renombrar a WINDS10 y unir a dominio jtijero.com
+> Renombrar a WNDS10-2 y reiniciar
+
+WNDS10.2
+New-NetFirewallRule -DisplayName "VPN-T2-ICMPv4" ... -Protocol ICMPv4 -Profile Any
+New-NetFirewallRule -DisplayName "VPN-T2-PPTP-1723" ... -Protocol TCP -LocalPort 1723 -Profile Any
+New-NetFirewallRule -DisplayName "VPN-T2-GRE-47" ... -Protocol 47 -Profile Any
+Restart-Service RemoteAccess
+
+Para implementar el acceso remoto seguro (6 puntos de la T2) y dejar lista la salida a Internet para WSUS, se ejecutó esta arquitectura sobre 3 equipos (SRVDC21, SRVDC22 y WNDS10.2):
+
+Segmentación de red en VMware (Tema 0): Se separaron dos redes privadas Host-only sin DHCP —VMnet10 (192.168.10.0/24, LAN corporativa) y VMnet11 (172.16.10.0/24, red externa simulada)— más una 3.ª interfaz WAN (NAT de VMware) en SRVDC22 para salida a Internet. Se evitó la IP 172.16.10.1 (colisión con el adaptador Host-only de VMware en el equipo físico) fijando 172.16.10.254/24 en SRVDC22.
+
+Autorización en Active Directory (SRVDC21): Se creó la cuenta jtijero (primera letra del nombre + apellido paterno, conforme a la rúbrica) dentro de jtijero.com y se habilitó Propiedades → Marcado → Permitir acceso para autorizar el túnel.
+
+Implementación de RRAS en orden óptimo (SRVDC22): Se instaló el rol Acceso remoto (DirectAccess y VPN + Enrutamiento), se ejecutó primero el asistente de VPN sobre la interfaz EXTERNO (172.16.10.254) con pool estático 10.10.10.10 – 10.10.10.30 (sin RADIUS), y posteriormente se añadió el protocolo NAT en IPv4 → General sobre WAN (pública) y LAN (privada).
+
+Desbloqueo del túnel (troubleshooting aplicado): Se eliminaron los filtros estáticos de paquetes (COLOCAR / DROP) creados por el asistente sobre EXTERNO, se crearon reglas explícitas de Firewall con -Profile Any para TCP 1723 (PPTP), protocolo 47 (GRE) e ICMPv4 (dado que EXTERNO operaba bajo el perfil Público), y se fijó PPTP + MS-CHAP v2 en la conexión VPN_TIJERO del cliente WNDS10.2.
+
+Validación final: Se autenticó WNDS10.2 con JTIJERO\jtijero (respetando las comillas simples en PowerShell por el carácter $ de la clave), confirmando la sesión activa en Clientes de acceso remoto de SRVDC22, la IP 10.10.10.12 y la conectividad TTL=127 hacia la LAN corporativa.
+
+y se uso rasdial
